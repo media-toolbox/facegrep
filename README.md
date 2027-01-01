@@ -5,7 +5,7 @@
 **How to set up and run the program**
 
 ```bash
-pip install insightface onnxruntime opencv-python numpy
+uv pip install insightface onnxruntime opencv-python numpy
 
 python filter_person.py --ref alice1.jpg alice2.jpg alice3.jpg \
     --input ~/Pictures/trip --output ./alice_trip --recursive
