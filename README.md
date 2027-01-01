@@ -5,9 +5,9 @@
 **How to set up and run the program**
 
 ```bash
-uv pip install insightface onnxruntime opencv-python numpy
+uv sync
 
-python filter_person.py --ref alice1.jpg alice2.jpg alice3.jpg \
+uv run facegrep --ref alice1.jpg alice2.jpg alice3.jpg \
     --input ~/Pictures/trip --output ./alice_trip --recursive
 ```
 
@@ -35,7 +35,8 @@ are copied to the output folder, and each is printed with its similarity score.
 > pictures of that person. I guess people use YOLO these days for those kinds
 > of tasks? Thanks!
 
-I wrote it to `filter_person.py`. One quick note on the approach: YOLO is a
+I wrote it as `filter_person.py`; it now lives in the `facegrep` package with a
+`facegrep` CLI. One quick note on the approach: YOLO is a
 *detector* — it finds "a person" but can't tell *which* person. For "is this
 Alice?" the standard tool is a face-recognition embedding model (ArcFace via
 `insightface`), which is what the script uses. No YOLO needed for the common
@@ -57,7 +58,7 @@ Good catch — conceptually they're cousins, but they aim at different jobs. Fro
 | Output | JSON-ish verdict + distance, optional annotated image | Copies/moves matches to a folder, prints per-photo cosine score |
 | Multiple faces | Pairwise on the given images | Max score over every face in the photo for every exemplar; uses largest face in exemplars |
 | Extras | Annotated overlay image, importable library | Recursive scan, name-collision-safe output, `--move`, unreadable/no-face reporting |
-| Install | `pip install facematch` (already on PyPI) | Not packaged yet |
+| Install | `pip install facematch` (already on PyPI) | From the repo via `uv sync` / `uv run facegrep` |
 | Dependencies | dlib-based — often the annoying part to install | ONNX Runtime wheels |
 
 So if you already have facematch, it isn't a drop-in for your use case: you'd still write the folder loop, multi-face handling, threshold logic, and copying yourself. Conversely, if you only ever want to compare two pictures, facematch is the lighter tool and gives you a nice annotated image.
@@ -87,7 +88,7 @@ facegrep is a single-script folder filter. From its PyPI README and metadata:
 | Multiple references | Averages reference distances, so a photo must match all references well | Keeps a photo if any face matches any exemplar above threshold |
 | Output | Printed paths + distances, text/JSON export, `--copy` to folder | Copies/moves matches to a folder, prints per-photo cosine score |
 | Extras | Incremental indexing, labels, co-occurrence scoring, GUI, Python API | Recursive scan, name-collision-safe output, `--move`, unreadable/no-face reporting |
-| Install | `pip install face-search` (already on PyPI) | Not packaged yet |
+| Install | `pip install face-search` (already on PyPI) | From the repo via `uv sync` / `uv run facegrep` |
 | Dependencies | `deepface` + TensorFlow/Keras + `faiss-cpu` + OpenCV headless | ONNX Runtime wheels |
 | License | AGPL-3.0 | MIT |
 
@@ -122,7 +123,7 @@ is based on inspecting its 0.1.11 source distribution:
 | Matching | Target image plus a folder of embedding images of the person; weighted distances/scores against candidates | One embedding per exemplar; keeps a photo if any face matches any exemplar above threshold |
 | Output | Ranks/scores candidates, can save scored copies with score prefixes, interactive inspection | Copies/moves matches into a folder, prints per-photo cosine score |
 | Extras | Multi-model scoring, cached face extractions/embeddings, interactive viewer | Recursive scan, name-collision-safe output, `--move`, unreadable/no-face reporting |
-| Install | `pip install facefinder` (Windows cp310 wheel plus sdist) | Not packaged yet |
+| Install | `pip install facefinder` (Windows cp310 wheel plus sdist) | From the repo via `uv sync` / `uv run facegrep` |
 | Dependencies | `deepface` + TensorFlow/Keras + MediaPipe + RetinaFace + OpenCV | ONNX Runtime wheels |
 
 Choose facefinder if you want to experiment with embedding ensembles and
