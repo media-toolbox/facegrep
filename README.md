@@ -14,6 +14,47 @@ python filter_person.py --ref alice1.jpg alice2.jpg alice3.jpg \
 The model (`buffalo_l`, ~100 MB) downloads automatically on first run. Matches
 are copied to the output folder, and each is printed with its similarity score.
 
+### Running with Docker (e.g. on Intel macOS)
+
+`onnxruntime` no longer publishes wheels for Intel macOS, so the easiest fix is
+to run facegrep inside a Linux container.
+
+Build the image (the `--platform` flag is only needed on Apple Silicon; Intel
+Macs build for Linux amd64 by default):
+
+```bash
+docker build --platform linux/amd64 -t facegrep .
+```
+
+Run it, mounting your exemplar photos, input folder, and output folder into the
+container. Paths passed to the program must be the *container* paths
+(`/refs`, `/input`, `/output`):
+
+```bash
+mkdir -p ~/Pictures/refs   # put alice1.jpg, alice2.jpg, ... here
+
+docker run --rm \
+    -v ~/Pictures/refs:/refs:ro \
+    -v ~/Pictures/trip:/input:ro \
+    -v "$PWD/alice_trip:/output" \
+    -v facegrep-models:/root/.insightface \
+    facegrep \
+    --ref /refs/alice1.jpg /refs/alice2.jpg /refs/alice3.jpg \
+    --input /input --output /output --recursive
+```
+
+Notes:
+
+- The `facegrep-models` volume caches the downloaded `buffalo_l` model between
+  runs; the first run needs network access to download it.
+- `/input` is mounted read-only above. If you use `--move`, mount it without
+  `:ro` (or just continue using the default copy mode).
+- Files written to `/output` are owned by root inside the container. If that
+  matters, add `--user "$(id -u):$(id -g)"` and use a host directory for the
+  model cache instead of the named volume, e.g.
+  `-e HOME=/models -v "$PWD/var/models:/models"`.
+- Extra arguments, like `--threshold 0.5`, go after the image name (`facegrep`).
+
 ## Handbook
 
 ### How it decides
